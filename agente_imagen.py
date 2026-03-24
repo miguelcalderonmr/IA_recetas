@@ -2,59 +2,50 @@ import requests
 import base64
 import os
 
-# -----------------------------
-# CONFIGURACIÓN
-# -----------------------------
-API_KEY = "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"
+API_KEY = "" #<-- Aqui va la clave de OpenRouter (no pongo la mia por razones obvias)
 RUTA_IMAGEN = "pollo_patatas.jpg"
-
-# Modelo con visión (mejor opción)
 MODELO = "openai/gpt-4o-mini"
-
 URL = "https://openrouter.ai/api/v1/chat/completions"
 
-# -----------------------------
-# VERIFICAR IMAGEN
-# -----------------------------
 if not os.path.exists(RUTA_IMAGEN):
     raise FileNotFoundError(f"No se encontró la imagen: {RUTA_IMAGEN}")
 
-# -----------------------------
-# CONVERTIR A BASE64
-# -----------------------------
 with open(RUTA_IMAGEN, "rb") as f:
     image_base64 = base64.b64encode(f.read()).decode("utf-8")
 
 # -----------------------------
-# PROMPT ULTRA MEJORADO
+# PROMPT PRO 🔥
 # -----------------------------
 prompt = """
-Eres un sistema de visión artificial experto en análisis de alimentos.
+Eres un experto en nutrición y cocina.
 
-OBLIGATORIO:
-- Debes analizar la imagen.
-- Describe SOLO lo que ves.
-- Identifica ingredientes visibles con alta precisión.
-- NO digas que no puedes ver la imagen.
-- NO inventes ingredientes.
-- Si algo no se ve claramente, indícalo como "no identificable".
+TAREAS:
 
-Luego:
+1. Identifica el plato de la imagen
+2. Lista ingredientes visibles
+3. Explica cómo prepararlo
+4. Calcula valores nutricionales aproximados:
+   - Calorías
+   - Proteínas
+   - Carbohidratos
+   - Grasas
 
-Explica cómo preparar EXACTAMENTE ese plato paso a paso.
+5. Sugiere MEJORAS:
+   - Más saludable
+   - Más proteína
+   - Menos calorías
 
-FORMATO OBLIGATORIO:
-1. Ingredientes visibles
-2. Preparación
-3. Cocinado
-4. Emplatado
+FORMATO:
 
-Sé preciso, técnico y realista.
+1. Plato identificado
+2. Ingredientes
+3. Preparación
+4. Nutrición aproximada
+5. Mejoras
+
+Sé preciso y realista.
 """
 
-# -----------------------------
-# PETICIÓN A OPENROUTER
-# -----------------------------
 print("🔍 Analizando imagen...\n")
 
 try:
@@ -80,34 +71,16 @@ try:
                     ]
                 }
             ],
-            "temperature": 0.2  # 🔥 reduce inventos
+            "temperature": 0.3
         },
         timeout=60
     )
 
-    response.raise_for_status()
-
     data = response.json()
+    contenido = data["choices"][0]["message"]["content"]
 
-    # -----------------------------
-    # VALIDACIÓN
-    # -----------------------------
-    if "choices" not in data:
-        print("❌ Error en respuesta:")
-        print(data)
-    else:
-        contenido = data["choices"][0]["message"]["content"].strip()
-
-        if not contenido:
-            print("⚠️ Respuesta vacía del modelo.")
-        else:
-            print("\n--- 🍽️ RESULTADO ---\n")
-            print(contenido)
-
-except requests.exceptions.RequestException as e:
-    print("\n❌ Error de conexión:")
-    print(e)
+    print("\n--- 🍽️ RESULTADO ---\n")
+    print(contenido)
 
 except Exception as e:
-    print("\n❌ Error inesperado:")
-    print(e)
+    print("❌ Error:", e)
